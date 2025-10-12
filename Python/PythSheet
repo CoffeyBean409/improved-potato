@@ -1,0 +1,56 @@
+import tkinter as tk
+from tkinter import ttk
+
+class Spreadsheet(tk.Tk):
+    def __init__(self, rows=20, cols=10):
+        super().__init__()
+        self.title("Simple Spreadsheet")
+        self.geometry("800x400")
+        self.rows = rows
+        self.cols = cols
+        self.cells = {}
+
+        self.grid_frame = ttk.Frame(self)
+        self.grid_frame.pack(fill=tk.BOTH, expand=True)
+
+        self.create_grid()
+        self.bind_all("<Control-v>", self.paste_from_clipboard)
+
+    def create_grid(self):
+        for r in range(self.rows):
+            for c in range(self.cols):
+                entry = ttk.Entry(self.grid_frame, width=15)
+                entry.grid(row=r, column=c, sticky="nsew", padx=1, pady=1)
+                self.cells[(r, c)] = entry
+        for c in range(self.cols):
+            self.grid_frame.grid_columnconfigure(c, weight=1)
+        for r in range(self.rows):
+            self.grid_frame.grid_rowconfigure(r, weight=1)
+
+    def paste_from_clipboard(self, event=None):
+        try:
+            clipboard = self.clipboard_get()
+            rows = clipboard.split('\n')
+            start_row, start_col = self.get_focus_cell()
+            for i, row in enumerate(rows):
+                if not row.strip():
+                    continue
+                values = row.split('\t')
+                for j, value in enumerate(values):
+                    cell = self.cells.get((start_row + i, start_col + j))
+                    if cell:
+                        cell.delete(0, tk.END)
+                        cell.insert(0, value)
+        except Exception as e:
+            pass  # Ignore errors
+
+    def get_focus_cell(self):
+        widget = self.focus_get()
+        for (r, c), entry in self.cells.items():
+            if entry == widget:
+                return r, c
+        return 0, 0
+
+if __name__ == "__main__":
+    app = Spreadsheet()
+    app.mainloop()
