@@ -1,0 +1,68 @@
+require 'tk'
+
+# Simple in-memory database
+$employees = []
+$customers = []
+$sales = []
+
+def add_employee_dialog
+    dialog = TkToplevel.new { title "Add Employee" }
+    TkLabel.new(dialog, text: "Name:").pack
+    name_entry = TkEntry.new(dialog).pack
+    TkButton.new(dialog, text: "Add") {
+        command proc {
+            $employees << name_entry.get
+            dialog.destroy
+        }
+    }.pack
+end
+
+def add_customer_dialog
+    dialog = TkToplevel.new { title "Add Customer" }
+    TkLabel.new(dialog, text: "Name:").pack
+    name_entry = TkEntry.new(dialog).pack
+    TkButton.new(dialog, text: "Add") {
+        command proc {
+            $customers << name_entry.get
+            dialog.destroy
+        }
+    }.pack
+end
+
+def add_sale_dialog
+    dialog = TkToplevel.new { title "Add Sale" }
+    TkLabel.new(dialog, text: "Employee:").pack
+    emp_entry = TkEntry.new(dialog).pack
+    TkLabel.new(dialog, text: "Customer:").pack
+    cust_entry = TkEntry.new(dialog).pack
+    TkLabel.new(dialog, text: "Amount:").pack
+    amt_entry = TkEntry.new(dialog).pack
+    TkButton.new(dialog, text: "Add") {
+        command proc {
+            $sales << {
+                employee: emp_entry.get,
+                customer: cust_entry.get,
+                amount: amt_entry.get.to_f
+            }
+            dialog.destroy
+        }
+    }.pack
+end
+
+def show_all_sales_dialog
+    dialog = TkToplevel.new { title "All Sales" }
+    $sales.each_with_index do |sale, idx|
+        TkLabel.new(dialog, text: "#{idx+1}. #{sale[:employee]} sold to #{sale[:customer]} for $#{sale[:amount]}").pack
+    end
+    TkButton.new(dialog, text: "Close") { command proc { dialog.destroy } }.pack
+end
+
+root = TkRoot.new { title "Sales Database" }
+TkLabel.new(root, text: "Main Menu").pack
+
+TkButton.new(root, text: "Employees") { command proc { add_employee_dialog } }.pack(fill: :x)
+TkButton.new(root, text: "Customers") { command proc { add_customer_dialog } }.pack(fill: :x)
+TkButton.new(root, text: "Sales") { command proc { add_sale_dialog } }.pack(fill: :x)
+TkButton.new(root, text: "Show All Sales") { command proc { show_all_sales_dialog } }.pack(fill: :x)
+
+Tk.mainloop
